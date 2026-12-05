@@ -1,41 +1,116 @@
 <template>
-  <div class="app">
+  <div class="app" :class="{ 'birthday-app': isBirthday }">
     <div>
-      <a class="twitch-link" href="https://www.twitch.tv/bajo" target="_blank">Visit Bajo's Smelly Twitch Channel</a>
+      <a class="twitch-link" href="https://www.twitch.tv/bajo" target="_blank">{{ twitchLinkText }}</a>
+    </div>
+    <div v-if="isBirthday" class="birthday-banner">
+      {{ birthdayMessage }}
     </div>
     <div @click="playVideo" class="background" ref="backgroundElement">
-      <img src="bajosmells1.png" alt="Background Image 1" style="width: 33%;" />
-      <img src="bajosmells3.jpg" alt="Background Image 3" style="width: 34%;" />
-      <img src="bajosmells2.jpg" alt="Background Image 2" style="width: 33%;" />
+      <div class="image-wrap">
+        <img src="bajosmells1.png" alt="Background Image 1" style="width: 33%;" />
+        <span v-if="isBirthday" class="party-hat">🎩</span>
+      </div>
+      <div class="image-wrap">
+        <img src="bajosmells3.jpg" alt="Background Image 3" style="width: 34%;" />
+        <span v-if="isBirthday" class="party-hat">🎂</span>
+      </div>
+      <div class="image-wrap">
+        <img src="bajosmells2.jpg" alt="Background Image 2" style="width: 33%;" />
+        <span v-if="isBirthday" class="party-hat">🐛</span>
+      </div>
     </div>
     <div class="click-text" @click="handleClick">
-      Clickies
+      {{ clickText }}
     </div>
     <video v-if="showVideo" autoplay @ended="stopVideo" ref="videoElement">
       <source src="bajosmells.mp4" type="video/mp4" />
     </video>
     <div>
-      <a href="/he-also-has-worms" class="form">He Also Has Worms</a>
+      <a href="/he-also-has-worms" class="form">{{ formText }}</a>
+    </div>
+    <div v-if="isBirthday" class="confetti-layer" aria-hidden="true">
+      <span
+        v-for="piece in confettiPieces"
+        :key="piece.id"
+        class="confetti-piece"
+        :style="piece.style"
+      >{{ piece.emoji }}</span>
     </div>
   </div>
 </template>
 
 <script>
+import {
+  isBajoBirthday,
+  getBirthdayMessageOfTheDay,
+  getBirthdayTitle,
+} from '@/utils/birthday';
+
+const CONFETTI_EMOJI = ['🎉', '🎂', '🕯️', '🎈', '🐛', '🥳', '🎊'];
+
 export default {
   data() {
     return {
       showVideo: false,
+      isBirthday: false,
+      birthdayMessage: '',
+      confettiPieces: [],
     };
+  },
+  computed: {
+    twitchLinkText() {
+      return this.isBirthday
+        ? "🎂 Visit Bajo's Smelly *Birthday* Twitch Channel 🎂"
+        : "Visit Bajo's Smelly Twitch Channel";
+    },
+    clickText() {
+      return this.isBirthday
+        ? '🎉 Clickies (please do not light the candles, Bajo) 🎉'
+        : 'Clickies';
+    },
+    formText() {
+      return this.isBirthday
+        ? 'He Also Has Worms (Today: Worm Cake Edition 🐛🎂)'
+        : 'He Also Has Worms';
+    },
+  },
+  created() {
+    // Pure date logic lives in @/utils/birthday — preview with ?birthday=1
+    // or ?date=YYYY-12-05 on any day of the year.
+    this.isBirthday = isBajoBirthday(new Date(), window.location.search);
+    if (this.isBirthday) {
+      this.birthdayMessage = getBirthdayMessageOfTheDay(new Date());
+      this.confettiPieces = this.buildConfetti();
+    }
   },
   mounted() {
     // Add click event listener to the entire document
     document.addEventListener('click', this.togglePlayPause);
+    if (this.isBirthday) {
+      document.title = getBirthdayTitle();
+    }
   },
   beforeUnmount() { // Use beforeUnmount instead of beforeDestroy
     // Remove click event listener from the document
     document.removeEventListener('click', this.togglePlayPause);
   },
   methods: {
+    buildConfetti() {
+      const pieces = [];
+      for (let i = 0; i < 28; i += 1) {
+        pieces.push({
+          id: i,
+          emoji: CONFETTI_EMOJI[i % CONFETTI_EMOJI.length],
+          style: {
+            left: `${(i * 37) % 100}%`,
+            animationDelay: `${(i % 7) * 0.9}s`,
+            animationDuration: `${4 + (i % 5)}s`,
+          },
+        });
+      }
+      return pieces;
+    },
     playVideo() {
       this.showVideo = true;
       const video = this.$refs.videoElement;
@@ -84,6 +159,27 @@ export default {
   position: absolute;
   overflow: hidden;
   display: flex;
+}
+
+.image-wrap {
+  position: relative;
+  display: flex;
+}
+
+.party-hat {
+  position: absolute;
+  top: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 48px;
+  z-index: 3;
+  pointer-events: none;
+  animation: hat-bounce 1.2s ease-in-out infinite;
+}
+
+@keyframes hat-bounce {
+  0%, 100% { transform: translateX(-50%) translateY(0) rotate(-8deg); }
+  50% { transform: translateX(-50%) translateY(-10px) rotate(8deg); }
 }
 
 img {
@@ -146,5 +242,54 @@ video {
 }
 .twitch-link:hover {
   color: white;
+}
+
+.birthday-app .twitch-link {
+  background: linear-gradient(90deg, #ff5f9e, #ffb84d, #6ee7b7, #7aa5ff);
+  color: black;
+  font-weight: bold;
+}
+
+.birthday-banner {
+  position: absolute;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 20, 147, 0.85);
+  color: white;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 18px;
+  z-index: 5;
+  pointer-events: none;
+  white-space: nowrap;
+  animation: banner-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes banner-pulse {
+  0%, 100% { transform: translateX(-50%) scale(1); }
+  50% { transform: translateX(-50%) scale(1.06); }
+}
+
+.confetti-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -10%;
+  font-size: 28px;
+  animation-name: confetti-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes confetti-fall {
+  0% { transform: translateY(-10vh) rotate(0deg); }
+  100% { transform: translateY(110vh) rotate(360deg); }
 }
 </style>
