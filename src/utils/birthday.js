@@ -136,6 +136,19 @@ export function isBajoBirthday(date = new Date(), search = '') {
 }
 
 /**
+ * Pick one item uniformly at random using the provided RNG (defaults to Math.random).
+ *
+ * @template T
+ * @param {T[]} items
+ * @param {() => number} [rng]
+ * @returns {T}
+ */
+export function pickRandom(items, rng = Math.random) {
+  const index = Math.min(items.length - 1, Math.max(0, Math.floor(rng() * items.length)));
+  return items[index];
+}
+
+/**
  * Jokey affectionate birthday messages about Bajo. Kept as pure data so the
  * UI can pick one (or all) and tests can assert on them.
  *
@@ -148,8 +161,11 @@ export function getBirthdayMessages() {
     '🎈 Happy birthday, Bajo — officially aging like fine (slightly smelly) cheese.',
     '🥳 Bajo has leveled up! Smell levels may increase temporarily.',
     '💩 Even the worms are impressed: today the poop emojis come out to party.',
-    // NOTE: must stay at index 5 — Dec 5 selects index 5 (5 % 6 = 5) in getBirthdayMessageOfTheDay.
+    // NOTE: must stay at index 5 — Dec 5 selects index 5 (5 % length = 5) in getBirthdayMessageOfTheDay.
     "🎉 It's Bajo's birthday! He smells slightly older today. 🎂",
+    '🍰 Bajo tried blowing out the candles — now the cake smells slightly older too.',
+    '🪱 Today is legally National Bajo Smells Day. Do not question the worms.',
+    "🎁 Unwrapping Bajo's birthday present… plot twist, it is just more worms.",
   ];
 }
 
@@ -164,6 +180,16 @@ export function getBirthdayMessageOfTheDay(date = new Date()) {
   const messages = getBirthdayMessages();
   const index = date.getDate() % messages.length;
   return messages[index];
+}
+
+/**
+ * Pick a random jokey birthday message (fresh on every page refresh).
+ *
+ * @param {() => number} [rng]
+ * @returns {string}
+ */
+export function getRandomBirthdayMessage(rng = Math.random) {
+  return pickRandom(getBirthdayMessages(), rng);
 }
 
 /**

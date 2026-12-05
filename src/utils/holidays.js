@@ -21,6 +21,7 @@ import {
   hasQueryFlag,
   isQueryFlagOff,
   parseDateParam,
+  pickRandom,
 } from './birthday.js';
 
 // December is month index 11 (0-based, like Date#getMonth).
@@ -105,11 +106,17 @@ export function getHolidayMessages(mode) {
     '🎄 Merry Christmas from the Worm Kingdom! Santa asked for worms — we delivered. 🐛💩',
     '⛄ The worms got holiday jumpers and the poop emojis got tinsel. 🐛💩🎀',
     '🦌 Rudolph the Red-Nosed Reindeer smells something… is that Bajo? 🐛💩',
+    '🎅 Dear Santa, Bajo insists he wants worms and poop emojis under the tree. 🐛💩',
+    '🧦 Check your stocking: the festive worms left a very smelly surprise inside. 🐛💩',
+    '🍪 Left cookies for Santa, got worm-approved poop emojis in return. Merry Christmas, Bajo! 🐛💩',
   ];
   const newyear = [
     '🎆 Happy New Year! Resolution: more worms, more poop emojis, same smelly Bajo. 🐛💩',
     '🥳 The worms have counted down to the New Year — and so has the poop emoji committee. 🐛💩🎉',
     '🎇 New year, same smell. The worms wish you 364 more days of Bajo-smells. 🐛💩',
+    '🥂 Midnight toast from Bajo: may your new year be blessed with worms and poop emojis. 🐛💩',
+    '🎊 Out with the old year, in with fresh worms and freshly polished poop emojis. 🐛💩',
+    '⏰ 3… 2… 1… Happy New Year! The poop emojis are already partying with the worms. 🐛💩',
   ];
   return mode === 'newyear' ? newyear : christmas;
 }
@@ -124,6 +131,17 @@ export function getHolidayMessages(mode) {
 export function getHolidayMessageOfTheDay(mode, date = new Date()) {
   const messages = getHolidayMessages(mode);
   return messages[date.getDate() % messages.length];
+}
+
+/**
+ * Pick a random jokey holiday message (fresh on every page refresh).
+ *
+ * @param {'christmas' | 'newyear'} mode
+ * @param {() => number} [rng]
+ * @returns {string}
+ */
+export function getRandomHolidayMessage(mode, rng = Math.random) {
+  return pickRandom(getHolidayMessages(mode), rng);
 }
 
 /**
