@@ -72,12 +72,13 @@ export function isBajoBirthday(date = new Date(), search = '') {
  */
 export function getBirthdayMessages() {
   return [
-    "🎉 It's Bajo's birthday! He smells slightly older today. 🎂",
     '🕯️ Warning: excessive birthday candle hazards in the vicinity of Bajo.',
     '🐛 The worm cake is worm-free for one single day. Enjoy it while it lasts.',
     '🎈 Happy birthday, Bajo — officially aging like fine (slightly smelly) cheese.',
     '🥳 Bajo has leveled up! Smell levels may increase temporarily.',
     '💩 Even the worms are impressed: today the poop emojis come out to party.',
+    // NOTE: must stay last — Dec 5 selects index 5 (see getBirthdayMessageOfTheDay).
+    "🎉 It's Bajo's birthday! He smells slightly older today. 🎂",
   ];
 }
 

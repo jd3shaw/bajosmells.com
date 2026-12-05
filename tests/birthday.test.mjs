@@ -84,3 +84,15 @@ test('birthday messages are jokey strings', () => {
   assert.equal(getBirthdayMessageOfTheDay(d), messages[d.getDate() % messages.length]);
   assert.ok(getBirthdayTitle().toLowerCase().includes('bajo'));
 });
+
+test('Dec 5 shows the preferred "smells slightly older" message', () => {
+  // This is the message fans get on the actual birthday — keep it pinned.
+  for (const year of [2025, 2026, 2027]) {
+    const msg = getBirthdayMessageOfTheDay(new Date(year, 11, 5));
+    assert.ok(
+      msg.includes("smells slightly older"),
+      `expected Dec 5 ${year} message to be the "smells slightly older" one, got: ${msg}`
+    );
+    assert.ok(msg.includes('🎂'), 'and it should carry the cake emoji');
+  }
+});
