@@ -1,38 +1,38 @@
 <template>
-  <div class="app" :class="{ 'birthday-app': isBirthday }">
+  <div class="app" :class="edition.rootClasses">
     <div>
-      <a class="twitch-link" href="https://www.twitch.tv/bajo" target="_blank">{{ twitchLinkText }}</a>
+      <a class="twitch-link" href="https://www.twitch.tv/bajo" target="_blank">{{ edition.twitchLinkText }}</a>
     </div>
-    <div v-if="isBirthday" class="birthday-banner">
-      {{ birthdayMessage }}
+    <div v-if="edition.isFestive" class="birthday-banner festive-banner">
+      {{ edition.bannerText }}
     </div>
     <div @click="playVideo" class="background" ref="backgroundElement">
       <div class="image-wrap image-wrap-1">
         <img src="bajosmells1.png" alt="Background Image 1" style="width: 100%;" />
-        <span v-if="isBirthday" class="party-hat">🎩</span>
-        <span v-if="isBirthday" class="poop-emoji">💩</span>
+        <span v-if="edition.isFestive" class="party-hat">{{ edition.photoHats[0] }}</span>
+        <span v-if="edition.poopVisible" class="poop-emoji">💩</span>
       </div>
       <div class="image-wrap image-wrap-3">
         <img src="bajosmells3.jpg" alt="Background Image 3" style="width: 100%;" />
-        <span v-if="isBirthday" class="party-hat">🎂</span>
-        <span v-if="isBirthday" class="poop-emoji poop-emoji-alt">💩</span>
+        <span v-if="edition.isFestive" class="party-hat">{{ edition.photoHats[1] }}</span>
+        <span v-if="edition.poopVisible" class="poop-emoji poop-emoji-alt">💩</span>
       </div>
       <div class="image-wrap image-wrap-2">
         <img src="bajosmells2.jpg" alt="Background Image 2" style="width: 100%;" />
-        <span v-if="isBirthday" class="party-hat">🐛</span>
-        <span v-if="isBirthday" class="poop-emoji">💩</span>
+        <span v-if="edition.isFestive" class="party-hat">{{ edition.photoHats[2] }}</span>
+        <span v-if="edition.poopVisible" class="poop-emoji">💩</span>
       </div>
     </div>
     <div class="click-text" @click="handleClick">
-      {{ clickText }}
+      {{ edition.clickText }}
     </div>
     <video v-if="showVideo" autoplay @ended="stopVideo" ref="videoElement">
       <source src="bajosmells.mp4" type="video/mp4" />
     </video>
     <div>
-      <a href="/he-also-has-worms" class="form">{{ formText }}</a>
+      <a href="/he-also-has-worms" class="form">{{ edition.formText }}</a>
     </div>
-    <div v-if="isBirthday" class="confetti-layer" aria-hidden="true">
+    <div v-if="edition.isFestive" class="confetti-layer" aria-hidden="true">
       <span
         v-for="piece in confettiPieces"
         :key="piece.id"
@@ -44,54 +44,29 @@
 </template>
 
 <script>
-import {
-  isBajoBirthday,
-  getBirthdayMessageOfTheDay,
-  getBirthdayTitle,
-} from '@/utils/birthday';
-
-const CONFETTI_EMOJI = ['🎉', '🎂', '🕯️', '🎈', '🐛', '🥳', '🎊', '💩'];
+import { resolveSiteEdition } from '@/utils/edition';
 
 export default {
   data() {
     return {
       showVideo: false,
-      isBirthday: false,
-      birthdayMessage: '',
+      edition: resolveSiteEdition(new Date(), ''),
       confettiPieces: [],
     };
   },
-  computed: {
-    twitchLinkText() {
-      return this.isBirthday
-        ? "🎂 Visit Bajo's Smelly *Birthday* Twitch Channel 🎂"
-        : "Visit Bajo's Smelly Twitch Channel";
-    },
-    clickText() {
-      return this.isBirthday
-        ? '🎉 Clickies (please do not light the candles, Bajo) 🎉'
-        : 'Clickies';
-    },
-    formText() {
-      return this.isBirthday
-        ? 'He Also Has Worms (Today: Worm Cake Edition 🐛🎂)'
-        : 'He Also Has Worms';
-    },
-  },
   created() {
-    // Pure date logic lives in @/utils/birthday — preview with ?birthday=1
-    // or ?date=YYYY-12-05 on any day of the year.
-    this.isBirthday = isBajoBirthday(new Date(), window.location.search);
-    if (this.isBirthday) {
-      this.birthdayMessage = getBirthdayMessageOfTheDay(new Date());
-      this.confettiPieces = this.buildConfetti();
+    // Pure date logic lives in @/utils/edition — preview with ?birthday=1,
+    // ?christmas=1, ?newyear=1, or ?date=YYYY-MM-DD on any day of the year.
+    this.edition = resolveSiteEdition(new Date(), window.location.search);
+    if (this.edition.isFestive) {
+      this.confettiPieces = this.buildConfetti(this.edition.confettiEmojis);
     }
   },
   mounted() {
     // Add click event listener to the entire document
     document.addEventListener('click', this.togglePlayPause);
-    if (this.isBirthday) {
-      document.title = getBirthdayTitle();
+    if (this.edition.title) {
+      document.title = this.edition.title;
     }
   },
   beforeUnmount() { // Use beforeUnmount instead of beforeDestroy
@@ -99,12 +74,12 @@ export default {
     document.removeEventListener('click', this.togglePlayPause);
   },
   methods: {
-    buildConfetti() {
+    buildConfetti(emojis) {
       const pieces = [];
       for (let i = 0; i < 28; i += 1) {
         pieces.push({
           id: i,
-          emoji: CONFETTI_EMOJI[i % CONFETTI_EMOJI.length],
+          emoji: emojis[i % emojis.length],
           style: {
             left: `${(i * 37) % 100}%`,
             animationDelay: `${(i % 7) * 0.9}s`,
@@ -184,11 +159,11 @@ export default {
 
 .party-hat {
   position: absolute;
-  top: 4%;
+  top: 120px;
   left: 50%;
   transform: translateX(-50%);
   font-size: 48px;
-  z-index: 3;
+  z-index: 2;
   pointer-events: none;
   animation: hat-bounce 1.2s ease-in-out infinite;
 }
@@ -198,13 +173,13 @@ export default {
   50% { transform: translateX(-50%) translateY(-10px) rotate(8deg); }
 }
 
-/* Poop emojis partying around the photos on birthday mode 💩 */
+/* Poop emojis partying above the bottom link bar in festive modes 💩 */
 .poop-emoji {
   position: absolute;
-  bottom: 4%;
+  bottom: 72px;
   left: 6%;
   font-size: 40px;
-  z-index: 3;
+  z-index: 2;
   pointer-events: none;
   animation: poop-wiggle 1.6s ease-in-out infinite;
 }
@@ -236,7 +211,7 @@ img {
   color: white;
   padding: 5px 5px;
   font-size: 12px;
-  z-index: 2; /* Set a high z-index to ensure it appears on top of everything else */
+  z-index: 3;
   pointer-events: none;
 }
 
@@ -254,6 +229,7 @@ video {
   position: absolute;
   bottom: 0px;
   width: 100%;
+  box-sizing: border-box;
   text-align: center;
   background: rgba(0, 0, 0, 0.7);
   color: white;
@@ -261,7 +237,7 @@ video {
   display: inline-block;
   text-decoration: none;
   padding: 10px 20px;
-  z-index: 1;
+  z-index: 5;
 }
 .form:hover {
   color: white;
@@ -271,6 +247,7 @@ video {
   position: absolute;
   top: 0px;
   width: 100%;
+  box-sizing: border-box;
   text-align: center;
   background: rgba(0, 0, 0, 0.7);
   color: white;
@@ -278,37 +255,68 @@ video {
   display: inline-block;
   text-decoration: none;
   padding: 10px 20px;
-  z-index: 1;
+  z-index: 5;
 }
 .twitch-link:hover {
   color: white;
 }
 
-.birthday-app .twitch-link {
+.birthday-app .twitch-link,
+.birthday-app .twitch-link:hover {
   background: linear-gradient(90deg, #ff5f9e, #ffb84d, #6ee7b7, #7aa5ff);
   color: black;
   font-weight: bold;
 }
 
-.birthday-banner {
+.christmas-app .twitch-link,
+.christmas-app .twitch-link:hover {
+  background: linear-gradient(90deg, #b91c1c, #15803d, #facc15, #b91c1c);
+  color: white;
+  font-weight: bold;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+.newyear-app .twitch-link,
+.newyear-app .twitch-link:hover {
+  background: linear-gradient(90deg, #312e81, #7c3aed, #f59e0b, #0ea5e9);
+  color: white;
+  font-weight: bold;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+.festive-banner {
   position: absolute;
   top: 64px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(255, 20, 147, 0.85);
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
+  background: rgba(255, 20, 147, 0.88);
   color: white;
   padding: 8px 18px;
   border-radius: 999px;
   font-size: 18px;
+  line-height: 1.3;
+  text-align: center;
   z-index: 5;
   pointer-events: none;
-  white-space: nowrap;
+  white-space: normal;
   animation: banner-pulse 1.5s ease-in-out infinite;
+}
+
+.christmas-app .festive-banner {
+  background: rgba(21, 128, 61, 0.92);
+  border: 2px solid #facc15;
+}
+
+.newyear-app .festive-banner {
+  background: rgba(49, 46, 129, 0.92);
+  border: 2px solid #facc15;
 }
 
 @keyframes banner-pulse {
   0%, 100% { transform: translateX(-50%) scale(1); }
-  50% { transform: translateX(-50%) scale(1.06); }
+  50% { transform: translateX(-50%) scale(1.04); }
 }
 
 .confetti-layer {
@@ -316,7 +324,7 @@ video {
   inset: 0;
   overflow: hidden;
   pointer-events: none;
-  z-index: 6;
+  z-index: 3;
 }
 
 .confetti-piece {
@@ -331,5 +339,38 @@ video {
 @keyframes confetti-fall {
   0% { transform: translateY(-10vh) rotate(0deg); }
   100% { transform: translateY(110vh) rotate(360deg); }
+}
+
+@media (max-width: 768px) {
+  .festive-app .twitch-link,
+  .festive-app .form {
+    font-size: clamp(16px, 4.4vw, 24px);
+    padding: 10px 12px;
+  }
+
+  .festive-banner {
+    top: 78px;
+    font-size: 14px;
+    padding: 6px 12px;
+  }
+
+  .party-hat {
+    top: 144px;
+    font-size: 34px;
+  }
+
+  .poop-emoji {
+    bottom: 82px;
+    font-size: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .party-hat,
+  .poop-emoji,
+  .festive-banner,
+  .confetti-piece {
+    animation: none;
+  }
 }
 </style>

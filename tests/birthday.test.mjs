@@ -53,11 +53,16 @@ test('isBajoBirthday: preview flag ?date=YYYY-12-05 works on any day', () => {
   assert.equal(isBajoBirthday(randomDay, '?date=garbage'), false);
 });
 
-test('isBajoBirthday: explicit off flags do not force mode', () => {
+test('isBajoBirthday: explicit off flags do not force mode and override Dec 5', () => {
   const randomDay = new Date(2025, 6, 15, 12, 0, 0);
+  const dec5 = new Date(2026, 11, 5, 12, 0, 0);
   assert.equal(isBajoBirthday(randomDay, '?birthday=0'), false);
   assert.equal(isBajoBirthday(randomDay, '?birthday=false'), false);
   assert.equal(isBajoBirthday(randomDay, '?other=1'), false);
+  assert.equal(isBajoBirthday(dec5, '?birthday=0'), false);
+  assert.equal(isBajoBirthday(dec5, '?birthday=false'), false);
+  assert.equal(isBajoBirthday(dec5, '?date=2026-12-06'), false);
+  assert.equal(isBajoBirthday(randomDay, '?date=2026-02-30'), false);
 });
 
 test('isBajoBirthday: defaults to now when called with no args', () => {
