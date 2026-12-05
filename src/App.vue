@@ -10,14 +10,17 @@
       <div class="image-wrap image-wrap-1">
         <img src="bajosmells1.png" alt="Background Image 1" style="width: 100%;" />
         <span v-if="isBirthday" class="party-hat">🎩</span>
+        <span v-if="isBirthday" class="poop-emoji">💩</span>
       </div>
       <div class="image-wrap image-wrap-3">
         <img src="bajosmells3.jpg" alt="Background Image 3" style="width: 100%;" />
         <span v-if="isBirthday" class="party-hat">🎂</span>
+        <span v-if="isBirthday" class="poop-emoji poop-emoji-alt">💩</span>
       </div>
       <div class="image-wrap image-wrap-2">
         <img src="bajosmells2.jpg" alt="Background Image 2" style="width: 100%;" />
         <span v-if="isBirthday" class="party-hat">🐛</span>
+        <span v-if="isBirthday" class="poop-emoji">💩</span>
       </div>
     </div>
     <div class="click-text" @click="handleClick">
@@ -47,7 +50,7 @@ import {
   getBirthdayTitle,
 } from '@/utils/birthday';
 
-const CONFETTI_EMOJI = ['🎉', '🎂', '🕯️', '🎈', '🐛', '🥳', '🎊'];
+const CONFETTI_EMOJI = ['🎉', '🎂', '🕯️', '🎈', '🐛', '🥳', '🎊', '💩'];
 
 export default {
   data() {
@@ -193,6 +196,30 @@ export default {
 @keyframes hat-bounce {
   0%, 100% { transform: translateX(-50%) translateY(0) rotate(-8deg); }
   50% { transform: translateX(-50%) translateY(-10px) rotate(8deg); }
+}
+
+/* Poop emojis partying around the photos on birthday mode 💩 */
+.poop-emoji {
+  position: absolute;
+  bottom: 4%;
+  left: 6%;
+  font-size: 40px;
+  z-index: 3;
+  pointer-events: none;
+  animation: poop-wiggle 1.6s ease-in-out infinite;
+}
+
+.poop-emoji-alt {
+  left: auto;
+  right: 6%;
+  animation-delay: 0.8s;
+}
+
+@keyframes poop-wiggle {
+  0%, 100% { transform: rotate(-12deg) scale(1); }
+  25% { transform: rotate(8deg) scale(1.15); }
+  50% { transform: rotate(12deg) scale(1); }
+  75% { transform: rotate(-8deg) scale(1.15); }
 }
 
 img {

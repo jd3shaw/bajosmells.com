@@ -77,6 +77,7 @@ export function getBirthdayMessages() {
     '🐛 The worm cake is worm-free for one single day. Enjoy it while it lasts.',
     '🎈 Happy birthday, Bajo — officially aging like fine (slightly smelly) cheese.',
     '🥳 Bajo has leveled up! Smell levels may increase temporarily.',
+    '💩 Even the worms are impressed: today the poop emojis come out to party.',
   ];
 }
 
