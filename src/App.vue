@@ -7,16 +7,16 @@
       {{ birthdayMessage }}
     </div>
     <div @click="playVideo" class="background" ref="backgroundElement">
-      <div class="image-wrap">
-        <img src="bajosmells1.png" alt="Background Image 1" style="width: 33%;" />
+      <div class="image-wrap image-wrap-1">
+        <img src="bajosmells1.png" alt="Background Image 1" style="width: 100%;" />
         <span v-if="isBirthday" class="party-hat">🎩</span>
       </div>
-      <div class="image-wrap">
-        <img src="bajosmells3.jpg" alt="Background Image 3" style="width: 34%;" />
+      <div class="image-wrap image-wrap-3">
+        <img src="bajosmells3.jpg" alt="Background Image 3" style="width: 100%;" />
         <span v-if="isBirthday" class="party-hat">🎂</span>
       </div>
-      <div class="image-wrap">
-        <img src="bajosmells2.jpg" alt="Background Image 2" style="width: 33%;" />
+      <div class="image-wrap image-wrap-2">
+        <img src="bajosmells2.jpg" alt="Background Image 2" style="width: 100%;" />
         <span v-if="isBirthday" class="party-hat">🐛</span>
       </div>
     </div>
@@ -164,6 +164,19 @@ export default {
 .image-wrap {
   position: relative;
   display: flex;
+}
+
+/* Match the original (main) layout: the three background images occupied
+   33% / 34% / 33% of the viewport width as direct flex children of
+   .background. The wrappers now own those widths so the images inside
+   (width: 100%) render exactly like they did before. */
+.image-wrap-1,
+.image-wrap-2 {
+  width: 33%;
+}
+
+.image-wrap-3 {
+  width: 34%;
 }
 
 .party-hat {
