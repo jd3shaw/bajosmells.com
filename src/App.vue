@@ -1,14 +1,12 @@
 <template>
   <div class="app" :class="edition.rootClasses">
-    <div>
-      <a class="twitch-link" href="https://www.twitch.tv/bajo" target="_blank">{{ edition.twitchLinkText }}</a>
-    </div>
+    <a class="twitch-link" href="https://www.twitch.tv/bajo" target="_blank">{{ edition.twitchLinkText }}</a>
     <div v-if="edition.isFestive" class="birthday-banner festive-banner">
       {{ edition.bannerText }}
     </div>
     <div @click="playVideo" class="background" ref="backgroundElement">
       <div class="image-wrap image-wrap-1">
-        <img src="bajosmells1.png" alt="Background Image 1" style="width: 100%;" />
+        <img src="bajosmells1.png" alt="Background Image 1" />
         <span
           v-for="sticker in edition.columnStickers[0]"
           :key="sticker.id"
@@ -18,7 +16,7 @@
         >{{ sticker.emoji }}</span>
       </div>
       <div class="image-wrap image-wrap-3">
-        <img src="bajosmells3.jpg" alt="Background Image 3" style="width: 100%;" />
+        <img src="bajosmells3.jpg" alt="Background Image 3" />
         <span
           v-for="sticker in edition.columnStickers[1]"
           :key="sticker.id"
@@ -28,7 +26,7 @@
         >{{ sticker.emoji }}</span>
       </div>
       <div class="image-wrap image-wrap-2">
-        <img src="bajosmells2.jpg" alt="Background Image 2" style="width: 100%;" />
+        <img src="bajosmells2.jpg" alt="Background Image 2" />
         <span
           v-for="sticker in edition.columnStickers[2]"
           :key="sticker.id"
@@ -37,16 +35,14 @@
           aria-hidden="true"
         >{{ sticker.emoji }}</span>
       </div>
+      <div class="click-text">
+        {{ edition.clickText }}
+      </div>
     </div>
-    <div class="click-text" @click="handleClick">
-      {{ edition.clickText }}
-    </div>
-    <video v-if="showVideo" autoplay @ended="stopVideo" ref="videoElement">
+    <video v-if="showVideo" autoplay playsinline @ended="stopVideo" ref="videoElement">
       <source src="bajosmells.mp4" type="video/mp4" />
     </video>
-    <div>
-      <a href="/he-also-has-worms" class="form">{{ edition.formText }}</a>
-    </div>
+    <a href="/he-also-has-worms" class="form">{{ edition.formText }}</a>
     <div v-if="edition.isFestive" class="confetti-layer" aria-hidden="true">
       <span
         v-for="piece in edition.confettiPieces"
@@ -120,17 +116,23 @@ export default {
 
 <style scoped>
 .app {
-  width: 100vw;
+  width: 100%;
   height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
   position: relative;
   margin: 0;
   padding: 0;
+  background: black;
+  overflow: hidden;
 }
 
 .background {
+  position: relative;
+  flex: 1;
+  min-height: 0;
   width: 100%;
-  height: 100%;
-  position: absolute;
   overflow: hidden;
   display: flex;
 }
@@ -138,12 +140,13 @@ export default {
 .image-wrap {
   position: relative;
   display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
 }
 
-/* Match the original (main) layout: the three background images occupied
-   33% / 34% / 33% of the viewport width as direct flex children of
-   .background. The wrappers now own those widths so the images inside
-   (width: 100%) render exactly like they did before. */
+/* Match the original (main) layout on wide/landscape viewports:
+   33% / 34% / 33% columns inside .background. */
 .image-wrap-1,
 .image-wrap-2 {
   width: 33%;
@@ -164,7 +167,7 @@ export default {
 
 .sticker-top,
 .sticker-side {
-  top: max(124px, var(--sticker-top, 24%));
+  top: var(--sticker-top, 24%);
   animation: hat-bounce 1.2s ease-in-out infinite;
 }
 
@@ -175,7 +178,7 @@ export default {
 
 /* Poop & accent emojis scattered above the bottom link bar in festive modes 💩 */
 .sticker-bottom {
-  bottom: max(76px, var(--sticker-bottom, 18%));
+  bottom: var(--sticker-bottom, 18%);
   animation: poop-wiggle 1.6s ease-in-out infinite;
 }
 
@@ -187,65 +190,66 @@ export default {
 }
 
 img {
+  display: block;
+  width: 100%;
+  height: 100%;
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
 }
+
 .click-text {
-  position: fixed;
-  top: 45%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background: rgba(0, 0, 0, 0.7);
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 12px;
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  margin-inline: auto;
+  background: rgba(0, 0, 0, 0.78);
   color: white;
-  padding: 5px 5px;
-  font-size: 12px;
-  z-index: 3;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: clamp(12px, 2.8vw, 14px);
+  line-height: 1.3;
+  text-align: center;
+  z-index: 4;
   pointer-events: none;
 }
 
 video {
-  max-width: 90%;
-  max-height: 80%;
+  max-width: 92%;
+  max-height: 82%;
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  z-index: 4;
+  z-index: 6;
+}
+
+.form,
+.twitch-link {
+  position: relative;
+  display: block;
+  width: 100%;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  text-align: center;
+  text-wrap: balance;
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  font-size: clamp(15px, 3.6vw, 30px);
+  line-height: 1.25;
+  text-decoration: none;
+  padding: 10px 16px;
+  z-index: 5;
 }
 
 .form {
-  position: absolute;
-  bottom: 0px;
-  width: 100%;
-  box-sizing: border-box;
-  text-align: center;
-  background: rgba(0, 0, 0, 0.7);
-  color: white;
-  font-size: 32px;
-  display: inline-block;
-  text-decoration: none;
-  padding: 10px 20px;
-  z-index: 5;
-}
-.form:hover {
-  color: white;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom));
 }
 
-.twitch-link {
-  position: absolute;
-  top: 0px;
-  width: 100%;
-  box-sizing: border-box;
-  text-align: center;
-  background: rgba(0, 0, 0, 0.7);
-  color: white;
-  font-size: 32px;
-  display: inline-block;
-  text-decoration: none;
-  padding: 10px 20px;
-  z-index: 5;
-}
+.form:hover,
 .twitch-link:hover {
   color: white;
 }
@@ -274,19 +278,20 @@ video {
 }
 
 .festive-banner {
-  position: absolute;
-  top: 64px;
-  left: 50%;
-  transform: translateX(-50%);
-  max-width: calc(100vw - 24px);
+  position: relative;
+  flex-shrink: 0;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  margin: 8px auto;
   box-sizing: border-box;
   background: rgba(255, 20, 147, 0.88);
   color: white;
-  padding: 8px 18px;
-  border-radius: 999px;
-  font-size: 18px;
+  padding: 8px 16px;
+  border-radius: 16px;
+  font-size: clamp(13px, 3.3vw, 18px);
   line-height: 1.3;
   text-align: center;
+  text-wrap: balance;
   z-index: 5;
   pointer-events: none;
   white-space: normal;
@@ -304,8 +309,8 @@ video {
 }
 
 @keyframes banner-pulse {
-  0%, 100% { transform: translateX(-50%) scale(1); }
-  50% { transform: translateX(-50%) scale(1.04); }
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
 }
 
 .confetti-layer {
@@ -330,30 +335,112 @@ video {
   100% { transform: translateY(110vh) rotate(360deg); }
 }
 
-@media (max-width: 768px) {
-  .festive-app .twitch-link,
-  .festive-app .form {
-    font-size: clamp(16px, 4.4vw, 24px);
-    padding: 10px 12px;
+/* Portrait phones: replace 3 skinny horizontal columns with a 2-column collage */
+@media (max-width: 768px) and (orientation: portrait) {
+  .twitch-link,
+  .form {
+    font-size: clamp(14px, 3.7vw, 20px);
+    padding: 9px 12px;
+  }
+
+  .form {
+    padding-bottom: calc(9px + env(safe-area-inset-bottom));
   }
 
   .festive-banner {
-    top: 78px;
-    font-size: 14px;
-    padding: 6px 12px;
+    margin: 6px auto;
+    padding: 6px 14px;
+    font-size: clamp(13px, 3.4vw, 16px);
+  }
+
+  .background {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 4px;
+    padding-bottom: 36px;
+    box-sizing: border-box;
+  }
+
+  .click-text {
+    bottom: 4px;
+    padding: 4px 10px;
+  }
+
+  .image-wrap {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .image-wrap-3 {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    align-self: center;
+    height: auto;
+    aspect-ratio: 1079 / 2096;
+    max-height: 100%;
+  }
+
+  .image-wrap-1 {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    max-height: 100%;
+  }
+
+  .image-wrap-2 {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .image-wrap-2 img {
+    object-fit: cover;
+    object-position: center 18%;
   }
 
   .photo-sticker {
-    font-size: calc(var(--sticker-size, 42px) * 0.78);
+    font-size: calc(var(--sticker-size, 42px) * 0.72);
   }
 
-  .sticker-top,
-  .sticker-side {
-    top: max(148px, var(--sticker-top, 24%));
+  .confetti-piece {
+    font-size: 22px;
+  }
+}
+
+/* Short / landscape mobile screens (often wider than 768px) */
+@media (max-height: 520px) {
+  .twitch-link,
+  .form {
+    font-size: clamp(13px, 2.4vw, 18px);
+    padding: 6px 12px;
   }
 
-  .sticker-bottom {
-    bottom: max(84px, var(--sticker-bottom, 18%));
+  .form {
+    padding-bottom: calc(6px + env(safe-area-inset-bottom));
+  }
+
+  .festive-banner {
+    margin: 4px auto;
+    padding: 4px 12px;
+    font-size: 13px;
+  }
+
+  .click-text {
+    bottom: 8px;
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+
+  .photo-sticker {
+    font-size: calc(var(--sticker-size, 42px) * 0.65);
+  }
+
+  .confetti-piece {
+    font-size: 20px;
   }
 }
 

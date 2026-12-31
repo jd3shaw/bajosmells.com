@@ -16,7 +16,10 @@ export default {
   text-align: center;
   color: white;
   background-color: black;
-  height: 100vh;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 16px;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   justify-content: center;
